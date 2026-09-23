@@ -41,6 +41,14 @@ function executeManeuver {
     clearScreen.
 
     local throt is 1.
+
+    if hasnode = false {
+        print "Error: No maneuver node found".
+        print " ".
+        print "Press any key to exit".
+        terminal:input:getchar().
+        return 1.
+    }
     local maneuverNode is nextNode.
 
     lock steering to maneuverNode:burnvector.
@@ -121,7 +129,7 @@ function executeManeuver {
             preserve.
         }
     }
-    when warp > maxWarpLevel then {
+    when (warp > maxWarpLevel and warpmode = "RAILS") then {
         if done { return. }
 
         set warp to maxWarpLevel.
