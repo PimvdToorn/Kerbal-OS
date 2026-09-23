@@ -1,5 +1,5 @@
 runOncePath("0:launch").
-runOncePath("0:eM").
+runOncePath("0:maneuver").
 runOncePath("0:dock").
 runOncePath("0:rendezvous").
 runOncePath("0:circularize").
