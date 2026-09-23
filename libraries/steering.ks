@@ -1,3 +1,5 @@
+runOncePath("0:libraries/utils/vectors").
+
 function steerPlane {
     parameter maxAngleOfAttack.
     parameter targetClimb.
@@ -34,27 +36,6 @@ function steerPlane {
     // print "Pitch change to: " + tPitch  + "                                 " at (0, 16).
 }
 
-function eastVector {
-    return vcrs(ship:north:vector, ship:up:vector):normalized.
-}
-
-function normalVector {
-    parameter velVec to velocity:orbit.
-    parameter bdy to body.
-    return vcrs(bdy:position, velVec):normalized.
-}
-
-function radialVector {
-    parameter velVec to velocity:orbit.
-    parameter bdy to body.
-    return vcrs(normalVector(velVec, bdy), velVec):normalized.
-}
-
-function progradeVector {
-    parameter velVec to velocity:orbit.
-    return velVec:normalized.
-}
-
 function getPitch {
     parameter forwardV to facing:vector.
     return -vectorAngle(ship:up:vector, forwardV) + 90.
@@ -88,6 +69,8 @@ function getHeading {
     // print "calculated heading: " + heading_degrees.
     return heading_degrees.
 }
+
+// The roll can be taken from the cross product (haaks) of the up vector (/die naar midden van de planeet) and the forward vector and taking the angle between that and the right vector of the ship. 
 
 function getHorizonRoll {
     local angleTopAndUp to vectorAngle(ship:up:vector, ship:facing:topvector).
