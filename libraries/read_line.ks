@@ -3,6 +3,13 @@
 local line to "".
 global readingInput to false.
 
+function inputLine {
+    parameter string.
+    parameter terminalY to 0.
+    print string at (0, terminalY).
+    return readLine(string:length, terminalY).
+}
+
 function readLine {
     parameter terminalX to 0.
     parameter terminalY to 0.

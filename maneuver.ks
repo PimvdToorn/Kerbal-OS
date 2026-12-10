@@ -153,10 +153,8 @@ function executeManeuver {
             if input = "c" {
                 clearScreen.
                 print "-------------------------------------".
-                print "Min burn time: ".
-                print "Default 0s".
-
-                set minBurnTime to readLine(16, 1):toNumber(0).
+                print "Default 0s" at (0, 2).
+                set minBurnTime to inputLine("Min burn time: ", 1):toNumber(0).
                 set throt to 1.
                 calculateBurn().
             }

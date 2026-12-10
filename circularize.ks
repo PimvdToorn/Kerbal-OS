@@ -5,10 +5,8 @@ runOncePath("0:maneuver").
 
 function circularizeInput {
     clearScreen.
-    print "Target altitude: " at (0, 0).
-    local targetAlt to readLine(17, 0):toNumber().
-    print "Precision (default 1000m): " at (0, 1).
-    local precision to readLine(11, 1):toNumber(1000).
+    local targetAlt to inputLine("Target altitude: ", 0):toNumber().
+    local precision to inputLine("Precision (default 1000m): ", 1):toNumber(1000).
     circ(targetAlt, precision).
 }
 

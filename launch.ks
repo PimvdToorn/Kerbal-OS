@@ -12,25 +12,20 @@ function launch {
     CLEARSCREEN.
     SAS off.
 
-    print "Target altitude: ".
-    print "Default 100.000m".
+    print "Default 100.000m" at (0, 1).
+    local targetOrbit to inputLine("Target altitude: ", 0):toNumber(100000).
 
-    local targetOrbit to readLine(17, 0):toNumber(100000).
+    print "-------------------------------------" at (0, 2).
+    print "Default 15.000m" at (0, 4).
+    local altitude45deg to inputLine("45 degree altitude: ", 3):toNumber(15000).
 
-    print "-------------------------------------".
-    print "45 degree altitude: ".
-    print "Default 15.000m".
+    print "-------------------------------------" at (0, 5).
+    print "Default 90" at (0, 7).
 
-    local altitude45deg to readLine(20, 3):toNumber(15000).
+    local targetAngle to inputLine("Target angle: ", 6):toNumber(90).
 
-    print "-------------------------------------".
-    print "Target angle: ".
-    print "Default 90".
-
-    local targetAngle to readLine(14, 6):toNumber(90).
-
-    print "-------------------------------------".
-    print "Press any key to launch".
+    print "-------------------------------------" at (0, 8).
+    print "Press any key to launch" at (0, 9).
     terminal:input:getchar().
     CLEARSCREEN.
 

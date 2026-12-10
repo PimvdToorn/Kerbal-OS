@@ -53,7 +53,7 @@ function dock {
             dockingPorts:remove(dockingPorts:find(port)).
         }
 
-        print "Select dockingport: ".
+        print " ".
         print " ".
 
         local x is 1.
@@ -63,7 +63,7 @@ function dock {
             set x to x+1.
         }
 
-        local portNumber to readLine(20, 0):tonumber(1).
+        local portNumber to inputLine("Select dockingport: ", 0):tonumber(1).
 
         set t to dockingPorts[portNumber-1].
     }
