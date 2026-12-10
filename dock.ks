@@ -87,22 +87,19 @@ function dock {
     local desiredMovementVector to v(0,0,0).
 
     function accelerationVector { return desiredMovementVector - movementVector(). }
-    local maxAccelerationMultiplier to 1.
-    function effectiveMaxAcceleration { return max(0.01, maxAcc * maxAccelerationMultiplier). }
     local distance to 0.
     function maxVelocity {
-        return sqrt(2 * effectiveMaxAcceleration() * max(0, distance)).
+        return sqrt(2 * maxAcc * max(0, distance)).
     }
     function translationVector {
         local cappedAcceleration to accelerationVector().
-        local effectiveMaxAcc to effectiveMaxAcceleration().
-        if cappedAcceleration:mag > effectiveMaxAcc {
-            set cappedAcceleration to cappedAcceleration:normalized * effectiveMaxAcc.
+        if cappedAcceleration:mag > maxAcc {
+            set cappedAcceleration to cappedAcceleration:normalized * maxAcc.
         }
         return v(
-            vDot(cappedAcceleration, rightVector()) / effectiveMaxAcc,
-            vDot(cappedAcceleration, upVector()) / effectiveMaxAcc,
-            vDot(cappedAcceleration, forwardVector()) / effectiveMaxAcc
+            vDot(cappedAcceleration, rightVector()) / maxAcc,
+            vDot(cappedAcceleration, upVector()) / maxAcc,
+            vDot(cappedAcceleration, forwardVector()) / maxAcc
         ).
     }
 
@@ -136,8 +133,8 @@ function dock {
             "Rotation         : " + rotation,
             "Dist waypoint    : " + distance,
             "-------------------------------------",
-            "[W/S] Change max acceleration multiplier: " + round(maxAccelerationMultiplier,1),
-            "Max acceleration: " + round(effectiveMaxAcceleration(), 2) + " m/s/s",
+            "[W/S] Change max acceleration by 0.01",
+            "Max acceleration: " + round(maxAcc, 2) + " m/s/s",
             "Max velocity: " + round(maxVelocity(), 2) + " m/s"
         )).
 
@@ -274,11 +271,11 @@ function dock {
                 return 1.
             }
             else if input = "w" {
-                set maxAccelerationMultiplier to maxAccelerationMultiplier + 0.25.
+                set maxAcc to maxAcc + 0.01.
                 draw().
             }
             else if input = "s" {
-                set maxAccelerationMultiplier to maxAccelerationMultiplier - 0.25.
+                set maxAcc to max(0.01, maxAcc - 0.01).
                 draw().
             }
         }
