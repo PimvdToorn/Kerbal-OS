@@ -14,10 +14,6 @@ function getIsp {
     }
 
     if count = 0 {
-        print "Error: No engines activated".
-        print " ".
-        print "Press any key to exit".
-        terminal:input:getchar().
         return 0.
     }
 
