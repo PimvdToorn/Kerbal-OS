@@ -262,6 +262,19 @@ function eccentricAnomalyToUTSeconds {
     return meanAnomalyToUTSeconds(eccentricToMeanAnomaly(eccentricAnomaly, eccentricity), meanAngularMotion, periapsisTime).
 }
 
+function ascendingNodeAnomaly {
+    parameter refOrb to orbit.
+    parameter targetOrb to orbit.
+
+    local cosOmega to (cos(refOrb:inclination) * cos(targetOrb:inclination)) + (sin(refOrb:inclination) * sin(targetOrb:inclination) * cos(rMod(targetOrb:longitudeofascendingnode - refOrb:longitudeofascendingnode, 360))).
+    local omega to arcCos(cosOmega).
+
+    if sin(targetOrb:longitudeofascendingnode - refOrb:longitudeofascendingnode) < 0 {
+        set omega to 360 - omega.
+    }
+    return omega.
+}
+
 // Circulair
 // ############################################################################################################
 function circularDifference {
