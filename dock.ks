@@ -2,17 +2,9 @@
 runOncePath("0:libraries/read_line").
 runOncePath("0:libraries/utils/utils").
 
-function maxVelocity {
-    parameter distance.
-    if distance > 100 return 8.
-    else if distance > 50 return 3.
-    else if distance > 20 return 1.
-    else if distance > 5 return 0.5.
-    else if distance > 1 return 0.2.
-    else return 0.05.
-}
-
 function dock {
+    parameter maxAcc to 0.1.
+
     clearScreen.
     set readingInput to false.
 
@@ -95,15 +87,25 @@ function dock {
     local desiredMovementVector to v(0,0,0).
 
     function accelerationVector { return desiredMovementVector - movementVector(). }
-    local translationScalar to 5.
-    local lock translationVector to translationScalar*v(
-        vDot(accelerationVector(), rightVector()),
-        vDot(accelerationVector(), upVector()),
-        vDot(accelerationVector(), forwardVector())
-    ).
-
+    local maxAccelerationMultiplier to 1.
+    function effectiveMaxAcceleration { return max(0.01, maxAcc * maxAccelerationMultiplier). }
     local distance to 0.
-    local maxVelocityMultiplier to 1.
+    function maxVelocity {
+        return sqrt(2 * effectiveMaxAcceleration() * max(0, distance)).
+    }
+    function translationVector {
+        local cappedAcceleration to accelerationVector().
+        local effectiveMaxAcc to effectiveMaxAcceleration().
+        if cappedAcceleration:mag > effectiveMaxAcc {
+            set cappedAcceleration to cappedAcceleration:normalized * effectiveMaxAcc.
+        }
+        return v(
+            vDot(cappedAcceleration, rightVector()) / effectiveMaxAcc,
+            vDot(cappedAcceleration, upVector()) / effectiveMaxAcc,
+            vDot(cappedAcceleration, forwardVector()) / effectiveMaxAcc
+        ).
+    }
+
     local rotation to 0.
     local forwardDistance to max(2, min(forwardDistanceVector():mag, 200)).
 
@@ -134,37 +136,10 @@ function dock {
             "Rotation         : " + rotation,
             "Dist waypoint    : " + distance,
             "-------------------------------------",
-            "[W/S] Change max velocity multiplier: " + round(maxVelocityMultiplier,1),
-            "         ------------------",
-            "         |Distance|Max vel|",
-            "         |----------------|",
-            "         |  >100  |  8.11 |",
-            "         |  <100  |  8.11 |",
-            "         |  <50   |  8.11 |",
-            "         |  <20   |  8.11 |",
-            "         |  <5    |  8.11 |",
-            "         |  <1    |  8.11 |",
-            "         ------------------",
-            "Max velocity: "
+            "[W/S] Change max acceleration multiplier: " + round(maxAccelerationMultiplier,1),
+            "Max acceleration: " + round(effectiveMaxAcceleration(), 2) + " m/s/s",
+            "Max velocity: " + round(maxVelocity(), 2) + " m/s"
         )).
-
-        drawHud(list(
-            round(maxVelocity(101)*maxVelocityMultiplier, 2) + "   ",
-            round(maxVelocity(99)*maxVelocityMultiplier, 2) + "   ",
-            round(maxVelocity(49)*maxVelocityMultiplier, 2) + "   ",
-            round(maxVelocity(19)*maxVelocityMultiplier, 2) + "   ",
-            round(maxVelocity(4)*maxVelocityMultiplier, 2) + "   ",
-            round(maxVelocity(0.9)*maxVelocityMultiplier, 2) + "   "
-        ), 21, 10).
-
-        drawHud(list(
-            "|",
-            "|",
-            "|",
-            "|",
-            "|",
-            "|"
-        ), 26, 10).
 
         drawHud(list(
             "[R] change rotation", 
@@ -299,11 +274,11 @@ function dock {
                 return 1.
             }
             else if input = "w" {
-                set maxVelocityMultiplier to maxVelocityMultiplier + 0.25.
+                set maxAccelerationMultiplier to maxAccelerationMultiplier + 0.25.
                 draw().
             }
             else if input = "s" {
-                set maxVelocityMultiplier to maxVelocityMultiplier - 0.25.
+                set maxAccelerationMultiplier to maxAccelerationMultiplier - 0.25.
                 draw().
             }
         }
@@ -337,14 +312,16 @@ function dock {
 
         print round(distance, 1) + "m     " at (19,4).
 
-        if (desiredMovementVector:mag > (maxVelocity(distance)*maxVelocityMultiplier)) set desiredMovementVector:mag to maxVelocity(distance)*maxVelocityMultiplier.
-        print round(desiredMovementVector:mag, 2) + "m/s        " at (14,17).
+        if desiredMovementVector:mag > maxVelocity() {
+            set desiredMovementVector:mag to maxVelocity().
+        }
+        print round(desiredMovementVector:mag, 2) + "m/s        " at (14,8).
 
         if m <> CHANGE_ROTATION {
             setRotation().
         }
 
-        set ship:control:translation to translationVector.
+        set ship:control:translation to translationVector().
 
         return 0.
     }
