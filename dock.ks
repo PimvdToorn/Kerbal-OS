@@ -111,9 +111,11 @@ function dock {
     local ALIGN_SIDE_AND_UP to 3.
     local APPROACH to 4.
     local CHANGE_ROTATION to 5.
+    local ALIGN_ROTATION to 6.
 
     local mode to CANCEL_MOMENTUM.
     local modeOverride to 0.
+    local targetUpVector to t:facing:upvector.
 
     //--------------------------------------------------------------------------------------------
 
@@ -122,6 +124,7 @@ function dock {
         local m to choose mode if modeOverride = 0 else modeOverride.
         local modeString to "Mode: ".
         if      m = CANCEL_MOMENTUM         set modeString to modeString + "Canceling relative momentum".
+        else if m = ALIGN_ROTATION          set modeString to modeString + "Aligning rotation".
         else if m = ALIGN_FORWARD_DISTANCE  set modeString to modeString + "Aligning forward".
         else if m = ALIGN_SIDE_AND_UP       set modeString to modeString + "Aligning sideways and up/down".
         else if m = APPROACH                set modeString to modeString + "Approaching".
@@ -146,22 +149,13 @@ function dock {
     draw().
 
     function setRotation {
-        parameter alignWait to false.
-
         local rotatedVector to cos(rotation) * t:facing:upvector 
             + sin(rotation) * (vCrs(t:facing:upvector, -t:facing:vector))
             + (1 - cos(rotation)) * vDot(-t:facing:vector, t:facing:upvector) * -t:facing:vector.
 
-        lock steering to lookDirUp(-t:facing:vector, rotatedVector).
-
-        if alignWait {
-            print "Aligning heading and rotation         " at (0,0).
-            until vdot(ship:facing:forevector, forwardVector) > 0.99 wait 1.
-            wait 2.
-            until vdot(ship:facing:forevector, forwardVector) > 0.99 wait 1. 
-        }
+        set targetUpVector to rotatedVector.
+        lock steering to lookDirUp(forwardVector(), rotatedVector).
     }
-    setRotation(true).
 
     function changeRotation {
         if modeOverride <> CHANGE_ROTATION {
@@ -173,9 +167,9 @@ function dock {
         if rotation = terminal:input:return return.
 
         set rotation to rotation:toNumber(0).
-        setRotation(true).
+        setRotation().
 
-        set modeOverride to 0.
+        set modeOverride to ALIGN_ROTATION.
         draw().
         everyLoop().
     }
@@ -289,6 +283,14 @@ function dock {
             set desiredMovementVector to 
                 (vdot(forwardDistanceVector, forwardVector) - forwardDistance) * forwardVector.
         }
+        else if m = ALIGN_ROTATION {
+            if vdot(ship:facing:forevector, forwardVector()) > 0.99
+                and vdot(ship:facing:topvector, targetUpVector) > 0.99
+                and ship:angularvel:mag < 0.01 {
+                set modeOverride to 0.
+                draw().
+            }
+        }
         else if m = ALIGN_SIDE_AND_UP {
             set distance to sqrt(vDot(rightVector, relativeVector)^2 + vDot(upVector, relativeVector)^2).
             set desiredMovementVector to 
@@ -331,6 +333,9 @@ function dock {
     until distance < 1 and abs(desiredMovementVector:mag - movementVector():mag) < 0.1 and modeOverride = 0 { 
         if everyLoop() = 1 return 1. 
     }
+
+    setRotation().
+    set modeOverride to ALIGN_ROTATION.
 
     set mode to ALIGN_FORWARD_DISTANCE.
     draw().
