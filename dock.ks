@@ -3,7 +3,7 @@ runOncePath("0:libraries/read_line").
 runOncePath("0:libraries/utils/utils").
 
 function dock {
-    parameter maxAcc to 0.1.
+    parameter maxAcc to 0.05.
 
     clearScreen.
     set readingInput to false.
@@ -83,11 +83,11 @@ function dock {
         return relativeVector() - vdot(relativeVector(), upVector()) * upVector() - vdot(relativeVector(), rightVector()) * rightVector().
     }
 
-    function movementVector { return -(t:ship:velocity:orbit - ship:velocity:orbit). } 
     local desiredMovementVector to v(0,0,0).
-
-    function accelerationVector { return desiredMovementVector - movementVector(). }
     local distance to 0.
+
+    function movementVector { return -(t:ship:velocity:orbit - ship:velocity:orbit). } 
+    function accelerationVector { return desiredMovementVector - movementVector(). }
     function maxVelocity {
         return sqrt(2 * maxAcc * max(0, distance)).
     }
@@ -106,14 +106,13 @@ function dock {
     local rotation to 0.
     local forwardDistance to max(2, min(forwardDistanceVector():mag, 200)).
 
-    local CANCEL_MOMENTUM to 1.
+    local ALIGN_ROTATION to 1.
     local ALIGN_FORWARD_DISTANCE to 2.
     local ALIGN_SIDE_AND_UP to 3.
     local APPROACH to 4.
     local CHANGE_ROTATION to 5.
-    local ALIGN_ROTATION to 6.
 
-    local mode to CANCEL_MOMENTUM.
+    local mode to ALIGN_ROTATION.
     local modeOverride to 0.
     local targetUpVector to t:facing:upvector.
 
@@ -123,8 +122,7 @@ function dock {
         clearScreen.
         local m to choose mode if modeOverride = 0 else modeOverride.
         local modeString to "Mode: ".
-        if      m = CANCEL_MOMENTUM         set modeString to modeString + "Canceling relative momentum".
-        else if m = ALIGN_ROTATION          set modeString to modeString + "Aligning rotation".
+        if m = ALIGN_ROTATION          set modeString to modeString + "Aligning rotation".
         else if m = ALIGN_FORWARD_DISTANCE  set modeString to modeString + "Aligning forward".
         else if m = ALIGN_SIDE_AND_UP       set modeString to modeString + "Aligning sideways and up/down".
         else if m = APPROACH                set modeString to modeString + "Approaching".
@@ -134,7 +132,7 @@ function dock {
             "-------------------------------------",
             "Target           : " + t:tag,
             "Rotation         : " + rotation,
-            "Dist waypoint    : " + distance,
+            "Dist waypoint    : " + round(distance, 1) + "m",
             "-------------------------------------",
             "[W/S] Change max acceleration by 0.01",
             "Max acceleration: " + round(maxAcc, 2) + " m/s/s",
@@ -275,10 +273,7 @@ function dock {
         }
 
         local m to choose mode if modeOverride = 0 else modeOverride.
-        if m = CANCEL_MOMENTUM {
-            
-        }
-        else if m = ALIGN_FORWARD_DISTANCE {
+        if m = ALIGN_FORWARD_DISTANCE {
             set distance to abs(vdot(forwardDistanceVector, forwardVector) - forwardDistance).
             set desiredMovementVector to 
                 (vdot(forwardDistanceVector, forwardVector) - forwardDistance) * forwardVector.
@@ -325,15 +320,6 @@ function dock {
         return 0.
     }
 
-    set mode to CANCEL_MOMENTUM.
-    draw().
-    set distance to 0.
-    set desiredMovementVector to V(0,0,0).
-
-    until distance < 1 and abs(desiredMovementVector:mag - movementVector():mag) < 0.1 and modeOverride = 0 { 
-        if everyLoop() = 1 return 1. 
-    }
-
     setRotation().
     set modeOverride to ALIGN_ROTATION.
 
@@ -341,7 +327,7 @@ function dock {
     draw().
     everyLoop().
 
-    until distance < 1 and abs(desiredMovementVector:mag - movementVector():mag) < 0.1 and modeOverride = 0 {
+    until distance < 0.5 and abs(desiredMovementVector:mag - movementVector():mag) < 0.05 and modeOverride = 0 {
         if everyLoop() = 1 return.
     }
 
@@ -349,7 +335,7 @@ function dock {
     draw().
     everyLoop().
 
-    until distance < 1 and abs(desiredMovementVector:mag - movementVector():mag) < 0.1 and modeOverride = 0 {
+    until distance < 0.5 and abs(desiredMovementVector:mag - movementVector():mag) < 0.05 and modeOverride = 0 {
         if everyLoop() = 1 return.
     }
 
