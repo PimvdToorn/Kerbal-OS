@@ -35,6 +35,7 @@ function executeManeuver {
     parameter minBurnTime to 0.
     parameter askExit to true.
     clearScreen.
+    SAS off.
 
     local throt is 1.
 

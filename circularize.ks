@@ -26,6 +26,7 @@ function circularize {
     parameter targetAlt.
     parameter precision to 1000.
     clearScreen.
+    SAS off.
     
     if apoapsis < targetAlt {
         print "Raising apoapsis to " + format(targetAlt) + "m" at (0, 0).
@@ -185,6 +186,8 @@ function circularizePrecise {
     parameter precision to 1.
     
     clearScreen.
+    SAS off.
+
     print "Circularizing precise to " + format(targetAlt) + "m" at (0, 0).
     print "With precision " + precision + "m" at (0, 1).
 
