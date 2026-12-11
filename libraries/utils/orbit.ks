@@ -2,11 +2,10 @@
 // ############################################################################################################
 function speedAtAltitude {
     parameter height.
-    parameter a to ship:orbit:semiMajorAxis.
-    local mu to ship:body:mu. // Gravitatieconstante van het lichaam
+    parameter a to orbit:semiMajorAxis.
 
     // Bereken de snelheid op height via de vis-viva vergelijking
-    return sqrt(mu * (2 / (ship:body:radius + height) - 1 / a)).
+    return sqrt(body:mu * (2 / (body:radius + height) - 1 / a)).
 }
 
 function verticalSpeedAtAltitude {
@@ -211,6 +210,11 @@ function timeAtApoapsis {
     return time:seconds + orb:eta:apoapsis.
 }
 
+function orbitPeriod{
+    parameter semiMajorAxis.
+    return 2 * constant:pi * sqrt(semiMajorAxis^3 / body:mu).
+}
+
 // Anomalies
 // ############################################################################################################
 function trueToEccentricAnomaly {
@@ -286,8 +290,7 @@ function circularDifference {
 
 function circularSpeed {
     parameter targetAlt.
-    local mu to body:mu.
-    local bodyRadius to body:radius.
-    local targetRadius to targetAlt + bodyRadius.
-    return sqrt(mu / targetRadius).
+    parameter b to body.
+    local targetRadius to targetAlt + b:radius.
+    return sqrt(b:mu / targetRadius).
 }
