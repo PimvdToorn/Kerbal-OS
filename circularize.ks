@@ -68,7 +68,7 @@ function circularize {
     // if angle > 0 { set radialBurn to -radialBurn. }
 
     local progradeBurn to circSpeed*cos(-angle) - velAtTime.
-    local radialBurn to circSpeed*sin(-angle).
+    local radialBurn to circSpeed*sin(angle).
     
     local totalBurn to sqrt(progradeBurn^2 + radialBurn^2).
 
