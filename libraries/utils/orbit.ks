@@ -215,6 +215,11 @@ function orbitPeriod{
     return 2 * constant:pi * sqrt(semiMajorAxis^3 / body:mu).
 }
 
+function periodToSemiMajorAxis {
+    parameter period.
+    return (body:mu * (period / (2 * constant:pi))^2)^(1 / 3).
+}
+
 // Anomalies
 // ############################################################################################################
 function trueToEccentricAnomaly {

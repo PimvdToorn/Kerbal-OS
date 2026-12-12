@@ -3,6 +3,7 @@ runOncePath("0:maneuver").
 runOncePath("0:dock").
 runOncePath("0:rendezvous").
 runOncePath("0:circularize").
+runOncePath("0:seperate").
 runOncePath("0:sstoLaunch").
 runOncePath("0:sstoReentry").
 runOncePath("0:test").
@@ -15,9 +16,10 @@ function selection {
     print "3: Dock".
     print "4: Rendezvous".
     print "5: Circularize".
-    print "6: SSTO launch".
-    print "7: SSTO reentry".
-    print "8: Test".
+    print "6: Separate".
+    print "7: SSTO launch".
+    print "8: SSTO reentry".
+    print "9: Test".
     print "[Q] Reboot" at (0, 36).
 
     local mode to terminal:input:getchar().
@@ -30,9 +32,10 @@ function selection {
     else if mode = "3" { dock(). }
     else if mode = "4" { rendezvous(). }
     else if mode = "5" { circularizeInput(). }
-    else if mode = "6" { sstoLaunch(). }
-    else if mode = "7" { sstoReentry(). }
-    else if mode = "8" { test(). }
+    else if mode = "6" { separate(). }
+    else if mode = "7" { sstoLaunch(). }
+    else if mode = "8" { sstoReentry(). }
+    else if mode = "9" { test(). }
     else { print "Invalid mode". }
     unlock all.
 }
