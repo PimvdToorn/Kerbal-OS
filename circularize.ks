@@ -57,23 +57,27 @@ function circularize {
     
     local totalBurn to sqrt(progradeBurn^2 + radialBurn^2).
 
-    // When timeAtAlt is closer than the burntime + 1 min to rotate, wait until after timeAtAlt
-    // todo lock on steering and only wait for next if not rotated in time
-    if timeAtAlt - time:seconds < burnTime(1, totalBurn) + 60 {
-        clearScreen.
-        print "Burn too close, wait for next option" at (0, 0).
-        until time:seconds >= timeAtAlt {
-            print "Seconds until next calc: " + round(timeAtAlt - time:seconds, 0) + "              " at (0, 1).
-        }
-        circularize(targetAlt, precision).
-    }
-    
     add node(
         timeAtAlt,
         radialBurn,
         0,
         progradeBurn
     ).
+    lock steering to nextnode:burnvector.
+    print "Steering to burn vector" at (0, 0).
+    waitAlignment(nextnode:burnvector:normalized).
+
+    // Not rotated in time for the burn
+    if timeAtAlt - time:seconds < max(minBurnTime, burnTime(1, totalBurn)) {
+        clearScreen.
+        print "Not enough time for burn" at (0, 0).
+        if hasNode { remove nextNode. }
+        until time:seconds >= timeAtAlt {
+            print "Seconds until next calc: " + round(timeAtAlt - time:seconds, 0) + "              " at (0, 1).
+        }
+        circularize(targetAlt, precision).
+        return 0.
+    }
 
     if executeManeuver(minBurnTime, false) {
         return 0.
@@ -84,8 +88,7 @@ function circularize {
     local apoapsisDiff to abs(apoapsis - targetAlt).
     local periapsisDiff to abs(periapsis - targetAlt).
     if apoapsisDiff > precision or periapsisDiff > precision {
-        // Double the burn time for better precision, but not more than 180s
-        circularize(targetAlt, precision, min(180, minBurnTime * 2)).
+        circularize(targetAlt, precision, minBurnTime).
     }
     return 0.
 }
@@ -101,19 +104,3 @@ function circularizePeriapsis {
     add node(time:seconds + eta:periapsis, 0, 0, diff).
     executeManeuver(5).
 }
-
-    // Bereken de doelradius en de benodigde circulaire snelheid
-    // local body_radius to ship:body:radius.
-    // local target_radius to target_altitude + body_radius.
-    // local mu to ship:body:mu.
-    // local circular_speed to sqrt(mu / target_radius).
-
-    // Burn tot apoapsis of periapsis juiste hoogte heeft
-    // Burn verschil snelheid en circulaire snelheid
-
-    // Aligning twee satellieten
-    // Verschil in gewilde en huidige angle naar de tijd van de orbit
-    // maneuver maken die orbit vertraagd/versneld met gewilde verschil
-    // Volgende orbit weer terug zetten
-
-    
