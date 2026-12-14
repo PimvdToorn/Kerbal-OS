@@ -39,8 +39,7 @@ function firstAngleAtAltitude {
     parameter height.
     parameter orb to orbit.
     local angle to angleAtAltitude(height, orb).
-    if (orb:eta:apoapsis > orb:eta:periapsis and altitude > height) 
-    or (orb:eta:apoapsis < orb:eta:periapsis and altitude < height) {
+    if altitude > height {
         return -angle.
     }
     return angle.
