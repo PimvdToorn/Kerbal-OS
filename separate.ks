@@ -72,5 +72,12 @@ function separate {
         print "--------------------------------------" at (0, 4 + printOffset).
     }
 
+    // target apsis iets hoger/lager
+    // Maneuver iets minder en langzaam het laatste stukje voor exacte tijd
+    // Bijstellen na afgeven elke satelliet, zodat de volgende correct is
+    
+    // Per satelliet circ met preciesie van 100m
+    // Verv langzaam aanpassen voor juiste period
+
     terminal:input:getchar().
 }

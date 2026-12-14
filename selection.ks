@@ -3,7 +3,7 @@ runOncePath("0:maneuver").
 runOncePath("0:dock").
 runOncePath("0:rendezvous").
 runOncePath("0:circularize").
-runOncePath("0:seperate").
+runOncePath("0:separate").
 runOncePath("0:sstoLaunch").
 runOncePath("0:sstoReentry").
 runOncePath("0:test").
