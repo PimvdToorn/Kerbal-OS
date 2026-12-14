@@ -77,13 +77,14 @@ function executeManeuver {
         print "-------------------------------------" at (0,5).
 
         local burnT is burnTime(throt).
-        local halfdVBurnTime is burnTime(throt, nodedV/2).
 
         if burnT < minBurnTime {
             set throt to (burnT/minBurnTime)*throt.
             calculateBurn().
         } 
         else {
+            local halfdVBurnTime is burnTime(throt, nodedV/2).
+
             print "Burn:" at (0, 6).
             print "     Throt:          " + round(throt*100, 1) + "%" at (0, 7).
             print "     Half dV time:   " + round(halfdVBurnTime, 2) + "s" at (0, 8).
@@ -101,24 +102,11 @@ function executeManeuver {
 
     calculateBurn().
 
-    when time:seconds >= startTime then {
-        lock throttle to throt.
-        print "Start burn                              " at (0, 11).
-    }
-
-    when time:seconds >= endTime - 3 then {
-        lock steering to facing.
-    }
-
-    when time:seconds >= endTime then {
-        lock throttle to 0.
-    }
-
     // Warping
-    local done to false.
+    local startedBurn to false.
     local maxWarpLevel is kuniverse:timewarp:RAILSRATELIST:length - 1.
-    when startTime - time:seconds - 10 < kuniverse:timewarp:RAILSRATELIST[maxWarpLevel - 1]*10 then {
-        if done { return. }
+    when (startTime - time:seconds - 10 < kuniverse:timewarp:RAILSRATELIST[maxWarpLevel - 1]*10) or startedBurn then {
+        if startedBurn { return. }
         set maxWarpLevel to maxWarpLevel - 1.
         print "Max warp: " + kuniverse:timewarp:RAILSRATELIST[maxWarpLevel] + "                      " at (0, 13).
         print "At level: " + (maxWarpLevel + 1) at (0, 14).
@@ -126,15 +114,15 @@ function executeManeuver {
             preserve.
         }
     }
-    when (warp > maxWarpLevel and warpmode = "RAILS") then {
-        if done { return. }
+    when (warp > maxWarpLevel and warpmode = "RAILS") or startedBurn then {
+        if startedBurn { return. }
 
         set warp to maxWarpLevel.
         preserve.
     }
 
     // Countdown
-    until time:seconds >= startTime {
+    until time:seconds >= startTime - 0.5 {
         print "Start in:  " + round(startTime - time:seconds) + "s      " at (0, 16). 
 
         if terminal:input:hasChar {
@@ -142,8 +130,7 @@ function executeManeuver {
 
             if input = "q" {
                 lock throttle to 0.
-                set maxWarpLevel to 1.
-                set done to true.
+                set startedBurn to true.
                 unlock all.
                 return 1.
             }
@@ -158,24 +145,34 @@ function executeManeuver {
         }
     }
 
-    // Remove countdown
-    print "                                                           " at (0, 11).
-    print "                                                           " at (0, 14).
-    print "                                                           " at (0, 16).
+    set startedBurn to true.
+    lock throttle to choose throt if time:seconds >= startTime else 0.
+    until time:seconds >= startTime.
+    lock throttle to choose throt if time:seconds <= endTime else 0.
 
-    // Burn
-    until time:seconds >= endTime {
-        print round(endTime - time:seconds, 2) + "s left                    " at (0, 13). 
+    if endTime - startTime > 1 {
+        // Remove countdown
+        print "Start burn":padRight(terminal:width) at (0, 11).
+        print "":padRight(terminal:width) at (0, 14).
+        print "":padRight(terminal:width) at (0, 16).
 
-        if terminal:input:hasChar if terminal:input:getChar():toLower = "q" {
-            reboot.
-        }
-    }.
+        // Burn
+        // 1 second before end, end printing for precision
+        until time:seconds >= endTime - 1 {
+            print round(endTime - time:seconds, 2) + "s left                    " at (0, 13). 
+
+            if terminal:input:hasChar if terminal:input:getChar():toLower = "q" {
+                reboot.
+            }
+        }.
+    }
+    // Last second to avoid erratic end movement
+    lock steering to facing.
+
+    until time:seconds >= endTime.
+    lock throttle to 0.
 
     print "Burn finished                 " at (0, 11).
-    lock throttle to 0.
-    set maxWarpLevel to 1.
-    set done to true.
     unlock all.
 
     if askExit {
