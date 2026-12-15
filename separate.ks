@@ -1,6 +1,7 @@
 @lazyGlobal off.
 runOncePath("0:libraries/read_line").
 runOncePath("0:libraries/utils/orbit").
+runOncePath("0:libraries/utils/format").
 
 function transferOrbit {
     parameter targetAlt.
@@ -67,7 +68,7 @@ function separate {
         local transferOrb to transferOrbit(targetAlt, ratio).
         print "Orbits: " + orbCounts:keys[option] at (0, 1 + printOffset).
         // print if in atmosphere or below surface
-        print "Other apsis: " + round(transferOrb:otherApsis, 1) + " m" at (0, 2 + printOffset).
+        print "Other apsis: " + format(transferOrb:otherApsis, 1) + " m" at (0, 2 + printOffset).
         print "Insert delta-v: " + abs(round(transferOrb:insertDv, 1)) + " m/s" at (0, 3 + printOffset).
         print "--------------------------------------" at (0, 4 + printOffset).
     }

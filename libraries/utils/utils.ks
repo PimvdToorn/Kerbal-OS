@@ -19,30 +19,6 @@ function drawHud {
     }
 }
 
-function format {
-    parameter number.
-    // parameter decimals to 0.
-    local str to "".
-    local negator to "".
-
-    if number < 0 {
-        set negator to "-".
-        set number to abs(number).
-    }
-
-    until number < 1 {
-        local num to round(mod(number, 1000)) + "".
-        local last to number < 1000.
-        if not last {
-            set num to num:padLeft(3):replace(" ", "0").
-        }
-        set str to num + "." + str.
-        set number to number / 1000.
-    }
-    set str to negator + str.
-    return str:substring(0, str:length - 1). // remove trailing dot
-}
-
 function geoDistance {
     parameter geo1.
     parameter geo2.
