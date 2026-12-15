@@ -62,7 +62,7 @@ function circularize {
     ).
     lock steering to nextnode:burnvector.
     print "Steering to burn vector" at (0, 0).
-    waitAlignment(nextnode:burnvector:normalized).
+    waitAlignment(nextnode:burnvector).
 
     // Not rotated in time for the burn
     if timeAtAlt - time:seconds < max(minBurnTime, burnTime(1, totalBurn)) {

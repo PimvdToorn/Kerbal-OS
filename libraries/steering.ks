@@ -148,14 +148,15 @@ function maxDegreeChange_90_90 {
 
 function waitAlignment {
     parameter vector.
-    until vdot(ship:facing:forevector, vector) > 0.99 wait 1.
-    wait 2.
-    until vdot(ship:facing:forevector, vector) > 0.99 wait 1. 
+    until vdot(ship:facing:forevector, vector:normalized) > 0.99 and ship:angularvel:mag < 0.01 wait 1.
 }
 
 function waitAlignmentDirection {
     parameter direction.
     until vdot(ship:facing:forevector, direction:vector) > 0.99 and ship:angularvel:mag < 0.01 wait 1.
-    // wait 2.
-    // until vdot(ship:facing:forevector, direction:vector) > 0.99 wait 1. 
+}
+
+function waitRotation {
+    parameter upVector.
+    until vdot(ship:facing:topvector, upVector:normalized) > 0.99 and ship:angularvel:mag < 0.01 wait 1.
 }
