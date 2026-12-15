@@ -1,3 +1,4 @@
+runOncePath("0:libraries/utils/format").
 runOncePath("0:libraries/utils/utils").
 runOncePath("0:libraries/utils/orbit").
 runOncePath("0:libraries/utils/ship").
@@ -21,6 +22,12 @@ function circularize {
     clearScreen.
     SAS off.
     
+    local apoapsisDiff to abs(apoapsis - targetAlt).
+    local periapsisDiff to abs(periapsis - targetAlt).
+    if apoapsisDiff < precision or periapsisDiff < precision {
+        return 0.
+    }
+
     if apoapsis < targetAlt {
         print "Raising apoapsis to " + format(targetAlt) + "m" at (0, 0).
         lock steering to prograde.
@@ -82,8 +89,8 @@ function circularize {
     wait(1).
     unlock all.
 
-    local apoapsisDiff to abs(apoapsis - targetAlt).
-    local periapsisDiff to abs(periapsis - targetAlt).
+    set apoapsisDiff to abs(apoapsis - targetAlt).
+    set periapsisDiff to abs(periapsis - targetAlt).
     if apoapsisDiff > precision or periapsisDiff > precision {
         circularize(targetAlt, precision, minBurnTime).
     }
@@ -100,4 +107,51 @@ function circularizePeriapsis {
     local diff to circularDifference(periapsis).
     add node(time:seconds + eta:periapsis, 0, 0, diff).
     executeManeuver(5).
+}
+
+function circularizePeriod {
+    clearScreen.
+    if getIspWithError() = 0 { return 1. }
+
+    local targetAlt to inputLine("Circular altitude (m): ", 0):toNumber(-1).
+    if targetAlt <= 0 {
+        print "Enter a valid altitude above 0 m." at (0, 2).
+        terminal:input:getchar().
+        return 1.
+    }
+
+    circularize(targetAlt, 20).
+    local targetPeriod to orbitPeriod(body:radius + targetAlt).
+
+    until abs(targetPeriod - orbit:period) <= 1 {
+        local apsisAlt to 0.
+        local apsisTime to 0.
+        if orbit:period < targetPeriod {
+            set apsisAlt to periapsis.
+            set apsisTime to time:seconds + orbit:eta:periapsis.
+        }
+        else {
+            set apsisAlt to apoapsis.
+            set apsisTime to time:seconds + orbit:eta:apoapsis.
+        }
+
+        local targetSemiMajorAxis to periodToSemiMajorAxis(targetPeriod).
+        local apsisRadius to body:radius + apsisAlt.
+        local currentSpeed to speedAtAltitude(apsisAlt).
+        local targetSpeed to sqrt(body:mu * (2 / apsisRadius - 1 / targetSemiMajorAxis)).
+        local deltaV to targetSpeed - currentSpeed.
+
+        add node(apsisTime, 0, 0, deltaV).
+        if executeManeuver(5, false) <> 0 {
+            return 1.
+        }
+    }
+
+    clearScreen.
+    print "Orbit period is within 1 second of target." at (0, 0).
+    print "Target: " + formatTime(targetPeriod, 3) at (0, 2).
+    print "Current: " + formatTime(orbit:period, 3) at (0, 3).
+    print "Press any key to exit" at (0, 5).
+    terminal:input:getchar().
+    return 0.
 }
