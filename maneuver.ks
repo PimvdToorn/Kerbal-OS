@@ -76,14 +76,14 @@ function executeManeuver {
         print "Mass:    " + round(startMass, 2) + "t" at (0,4).
         print "-------------------------------------" at (0,5).
 
-        local burnT is burnTime(throt).
+        local burnT is burnTime(throt, nodedV, isp).
 
         if burnT < minBurnTime {
             set throt to (burnT/minBurnTime)*throt.
             calculateBurn().
         } 
         else {
-            local halfdVBurnTime is burnTime(throt, nodedV/2).
+            local halfdVBurnTime is burnTime(throt, nodedV/2, isp).
 
             print "Burn:" at (0, 6).
             print "     Throt:          " + round(throt*100, 1) + "%" at (0, 7).
@@ -105,11 +105,14 @@ function executeManeuver {
     // Warping
     local startedBurn to false.
     local maxWarpLevel is kuniverse:timewarp:RAILSRATELIST:length - 1.
+    function printWarpLevel {
+        print "Max warp: " + kuniverse:timewarp:RAILSRATELIST[maxWarpLevel] + "                      " at (0, 13).
+        print "At level: " + (maxWarpLevel + 1) at (0, 14).
+    }
     when (startTime - time:seconds - 10 < kuniverse:timewarp:RAILSRATELIST[maxWarpLevel - 1]*10) or startedBurn then {
         if startedBurn { return. }
         set maxWarpLevel to maxWarpLevel - 1.
-        print "Max warp: " + kuniverse:timewarp:RAILSRATELIST[maxWarpLevel] + "                      " at (0, 13).
-        print "At level: " + (maxWarpLevel + 1) at (0, 14).
+        printWarpLevel().
         if maxWarpLevel > 0 {
             preserve.
         }
@@ -141,6 +144,7 @@ function executeManeuver {
                 set minBurnTime to inputLine("Min burn time: ", 1):toNumber(0).
                 set throt to 1.
                 calculateBurn().
+                printWarpLevel().
             }
         }
     }
