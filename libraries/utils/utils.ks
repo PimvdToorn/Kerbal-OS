@@ -1,5 +1,6 @@
 @lazyGlobal off.
 
+// Rotation mod function that returns a positive value for negative inputs
 function rMod {
     parameter a, b.
     if a < 0 { return b + mod(a, b). }
@@ -40,10 +41,6 @@ function format {
     }
     set str to negator + str.
     return str:substring(0, str:length - 1). // remove trailing dot
-}
-
-function maxAcceleration {
-    return ship:availablethrust / ship:mass.
 }
 
 function geoDistance {

@@ -1,24 +1,5 @@
 @lazyGlobal off.
-
-function getIsp {
-    parameter vess is ship.
-
-    local isp is 0.
-    local count is 0.
-
-    for e in vess:engines {
-        if e:availableThrust > 0 {
-            set isp to isp + e:visp.
-            set count to count + 1.
-        } 
-    }
-
-    if count = 0 {
-        return 0.
-    }
-
-    return isp.
-}
+runOncePath("0:libraries/utils/ship").
 
 function burnTime {
     parameter throt to 1.
@@ -52,13 +33,8 @@ function executeManeuver {
 
     local nodedV to maneuverNode:burnvector:mag.
 
-    local isp is getIsp().
-    if isp = 0 {
-        print "Error: No engines activated".
-        print "Press any key to exit".
-        terminal:input:getchar().
-        return 1.
-    }
+    local isp is getIspWithError().
+    if isp = 0 { return 1. }
 
     local totalThrust is ship:availablethrust.
     local startMass is ship:mass.

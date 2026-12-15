@@ -1,17 +1,14 @@
 runOncePath("0:libraries/utils/utils").
 runOncePath("0:libraries/utils/orbit").
+runOncePath("0:libraries/utils/ship").
 runOncePath("0:libraries/read_line").
 runOncePath("0:libraries/steering").
 runOncePath("0:maneuver").
 
 function circularizeInput {
     clearScreen.
-    if getIsp() = 0 {
-        print "Error: No engines activated".
-        print "Press any key to exit".
-        terminal:input:getchar().
-        return 1.
-    }
+    if getIspWithError() = 0 { return 1. }
+
     local targetAlt to inputLine("Target altitude: ", 0):toNumber().
     local precision to inputLine("Precision (default 1000m): ", 1):toNumber(1000).
     circularize(targetAlt, precision).
