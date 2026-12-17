@@ -2,6 +2,7 @@
 runOncePath("0:libraries/read_line").
 runOncePath("0:libraries/utils/orbit").
 runOncePath("0:libraries/utils/format").
+runOncePath("0:maneuver").
 
 function transferOrbit {
     parameter targetAlt.
@@ -11,10 +12,13 @@ function transferOrbit {
     local targetPeriod to orbitPeriod(targetRadius).
     local transferPeriod to targetPeriod * ratio.
     local semiMajorAxis to periodToSemiMajorAxis(transferPeriod).
+    local transferSpeed to speedAtAltitude(targetAlt, semiMajorAxis).
 
     local transferOrb to lexicon().
+    set transferOrb["period"] to transferPeriod.
+    set transferOrb["semiMajorAxis"] to semiMajorAxis.
     set transferOrb["otherApsis"] to (2 * semiMajorAxis - targetRadius - body:radius).
-    set transferOrb["insertDv"] to circularSpeed(targetAlt) - speedAtAltitude(targetAlt, semiMajorAxis).
+    set transferOrb["insertDv"] to transferSpeed - circularSpeed(targetAlt).
 
     return transferOrb.
 }
@@ -39,10 +43,15 @@ function separate {
     print "Choose temporary orbit:" at (0, 0).
     print "1: Lower / faster" at (0, 2).
     print "2: Higher / slower" at (0, 3).
-    local direction to terminal:input:getchar().
-    if direction <> "1" and direction <> "2" {
-        print "Invalid choice." at (0, 5).
-        terminal:input:getchar().
+    print "Choose [1-2, q to quit]:" at (0, 5).
+    local direction to "".
+    until direction = "1" or direction = "2" or direction = "q" {
+        set direction to terminal:input:getchar():toLower.
+        if direction <> "1" and direction <> "2" and direction <> "q" {
+            print "Invalid choice. Choose 1, 2, or q." at (0, 6).
+        }
+    }
+    if direction = "q" {
         return.
     }
     local isFaster to direction = "1".
@@ -63,22 +72,87 @@ function separate {
     
     print "-------------------------------------" at (0, 0).
     for option in list(0, 1, 2) {
-        local printOffset to option * 4.
+        local printOffset to option * 5.
         local ratio to orbCounts:values[option].
+        local orbits to orbCounts:keys[option].
         local transferOrb to transferOrbit(targetAlt, ratio).
-        print "Orbits: " + orbCounts:keys[option] at (0, 1 + printOffset).
-        // print if in atmosphere or below surface
+        set orbCounts[orbits] to transferOrb. 
+        print "[" + (option + 1) + "] " at (0, 1 + printOffset).
+        print "Orbits: " + orbits at (4, 1 + printOffset).
+        // print if in atmosphere or below surface?
         print "Other apsis: " + format(transferOrb:otherApsis, 1) + " m" at (0, 2 + printOffset).
         print "Insert delta-v: " + abs(round(transferOrb:insertDv, 1)) + " m/s" at (0, 3 + printOffset).
-        print "--------------------------------------" at (0, 4 + printOffset).
+        print "Time btwn satellite deployments: " + formatTime(transferOrb:period * orbits, 1) at (0, 4 + printOffset).
+        print "--------------------------------------" at (0, 5 + printOffset).
     }
 
-    // target apsis iets hoger/lager
-    // Maneuver iets minder en langzaam het laatste stukje voor exacte tijd
-    // Bijstellen na afgeven elke satelliet, zodat de volgende correct is
-    
-    // Per satelliet circ met preciesie van 100m
-    // Verv langzaam aanpassen voor juiste period
+    print "Choose transfer orbit [1-3, q to quit]:" at (0, 17).
+    local choice to "".
+    until choice = "1" or choice = "2" or choice = "3" or choice = "q" {
+        set choice to terminal:input:getchar():toLower.
+        if choice <> "1" and choice <> "2" and choice <> "3" and choice <> "q" {
+            print "Invalid choice. Choose 1, 2, 3, or q." at (0, 19).
+        }
+    }
+    if choice = "q" {
+        return.
+    }
 
+    local optionIndex to choice:toNumber() - 1.
+    local transferOrb to orbCounts:values[optionIndex].
+    local transfApoaps to max(transferOrb:otherApsis, targetAlt).
+    local transfPeriaps to min(transferOrb:otherApsis, targetAlt).
+    local margin to 100.
+
+    if transferOrb:otherApsis <= 0 {
+        clearScreen.
+        print "This transfer orbit would pass below the surface." at (0, 0).
+        terminal:input:getchar().
+        return.
+    }
+
+
+
+    // If crossing transfer orbit, burn at the height of the apsis that is crossed
+
+    if abs(apoapsis - transfApoaps) > margin and abs(periapsis - transfPeriaps) > margin {
+        if eta:periapsis < eta:apoapsis {
+            local speed to speedAtAltitude(periapsis).
+            local semiMajorAxis to ((body:radius + periapsis) + (body:radius + transfApoaps)) / 2.
+            local insertDv to speedAtAltitude(periapsis, semiMajorAxis) - speed.
+            add node(time:seconds + eta:periapsis, 0, 0, insertDv).
+        }
+        else {
+            local speed to speedAtAltitude(apoapsis).
+            local semiMajorAxis to ((body:radius + apoapsis) + (body:radius + transfPeriaps)) / 2.
+            local insertDv to speedAtAltitude(apoapsis, semiMajorAxis) - speed.
+            add node(time:seconds + eta:apoapsis, 0, 0, insertDv).
+        }
+        if executeManeuver(4, false) return.
+    }
+
+    if abs(apoapsis - transfApoaps) > margin {
+        local speed to speedAtAltitude(periapsis).
+        local insertDv to speedAtAltitude(periapsis, transferOrb:semiMajorAxis) - speed.
+        add node(time:seconds + eta:periapsis, 0, 0, insertDv).
+        if executeManeuver(4, false) return.
+    }
+    else if abs(periapsis - transfPeriaps) > margin {
+        local speed to speedAtAltitude(apoapsis).
+        local insertDv to speedAtAltitude(apoapsis, transferOrb:semiMajorAxis) - speed.
+        add node(time:seconds + eta:apoapsis, 0, 0, insertDv).
+        if executeManeuver(4, false) return.
+    }
+
+    clearScreen.
+    print "Transfer orbit established." at (0, 0).
+    print "Target period: " + formatTime(transferOrb:period, 1) at (0, 2).
+    print "Current period: " + formatTime(orbit:period, 1) at (0, 3).
+    print "Press any key to exit" at (0, 5).
     terminal:input:getchar().
 }
+
+    // Aligning twee satellieten
+    // Verschil in gewilde en huidige angle naar de tijd van de orbit
+    // maneuver maken die orbit vertraagd/versneld met gewilde verschil
+    // Volgende orbit weer terug zetten
