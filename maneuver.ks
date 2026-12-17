@@ -1,7 +1,7 @@
 @lazyGlobal off.
 runOncePath("0:libraries/utils/ship").
 
-function burnTime {
+function burnDuration {
     parameter throt to 1.
     parameter dV to nextNode:burnvector:mag.
     parameter isp to getIsp().
@@ -13,7 +13,7 @@ function burnTime {
 }
 
 function executeManeuver {
-    parameter minBurnTime to 0.
+    parameter minBurnDuration to 0.
     parameter askExit to true.
     clearScreen.
     SAS off.
@@ -52,25 +52,24 @@ function executeManeuver {
         print "Mass:    " + round(startMass, 2) + "t" at (0,4).
         print "-------------------------------------" at (0,5).
 
-        local burnT is burnTime(throt, nodedV, isp).
+        local burnD is burnDuration(throt, nodedV, isp).
 
-        if burnT < minBurnTime {
-            set throt to (burnT/minBurnTime)*throt.
+        if burnD < minBurnDuration {
+            set throt to (burnD/minBurnDuration)*throt.
             calculateBurn().
         } 
         else {
-            local halfdVBurnTime is burnTime(throt, nodedV/2, isp).
+            local halfdVBurnDuration is burnDuration(throt, nodedV/2, isp).
 
             print "Burn:" at (0, 6).
             print "     Throt:          " + round(throt*100, 1) + "%" at (0, 7).
-            print "     Half dV time:   " + round(halfdVBurnTime, 2) + "s" at (0, 8).
-            print "     Total time:     " + round(burnT, 2) + "s" at (0, 9).
-            print "-------------------------------------" at (0, 10).
-            print "[C] Change min burn time (" + minBurnTime + "s)" at (0, 11).
+            print "     Total duration: " + round(burnD, 2) + "s" at (0, 8).
+            print "-------------------------------------" at (0, 9).
+            print "[C] Change min burn duration (" + minBurnDuration + "s)" at (0, 10).
 
 
-            set startTime to maneuverNode:time - halfdVBurnTime.
-            set endTime to startTime + burnT.
+            set startTime to maneuverNode:time - halfdVBurnDuration.
+            set endTime to startTime + burnD.
 
             print "[Q] Cancel" at (0, 36).
         }
@@ -117,7 +116,7 @@ function executeManeuver {
                 clearScreen.
                 print "-------------------------------------".
                 print "Default 0s" at (0, 2).
-                set minBurnTime to inputLine("Min burn time: ", 1):toNumber(0).
+                set minBurnDuration to inputLine("Min burn duration: ", 1):toNumber(0).
                 set throt to 1.
                 calculateBurn().
                 printWarpLevel().
@@ -132,7 +131,7 @@ function executeManeuver {
 
     if endTime - startTime > 1 {
         // Remove countdown
-        print "Start burn":padRight(terminal:width) at (0, 11).
+        print "Start burn":padRight(terminal:width) at (0, 10).
         print "":padRight(terminal:width) at (0, 14).
         print "":padRight(terminal:width) at (0, 16).
 
@@ -152,7 +151,7 @@ function executeManeuver {
     until time:seconds >= endTime.
     lock throttle to 0.
 
-    print "Burn finished                 " at (0, 11).
+    print "Burn finished                 " at (0, 10).
     unlock all.
 
     if askExit {

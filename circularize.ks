@@ -18,7 +18,7 @@ function circularizeInput {
 function circularize {
     parameter targetAlt.
     parameter precision to 1000.
-    parameter minBurnTime to 4.
+    parameter minBurnDuration to 4.
     clearScreen.
     SAS off.
     
@@ -72,7 +72,7 @@ function circularize {
     waitAlignment(nextnode:burnvector).
 
     // Not rotated in time for the burn
-    if timeAtAlt - time:seconds < max(minBurnTime, burnTime(1, totalBurn)) {
+    if timeAtAlt - time:seconds < max(minBurnDuration, burnDuration(1, totalBurn)) {
         clearScreen.
         print "Not enough time for burn" at (0, 0).
         if hasNode { remove nextNode. }
@@ -83,7 +83,7 @@ function circularize {
         return 0.
     }
 
-    if executeManeuver(minBurnTime, false) {
+    if executeManeuver(minBurnDuration, false) {
         return 0.
     }
     wait(1).
@@ -92,7 +92,7 @@ function circularize {
     set apoapsisDiff to abs(apoapsis - targetAlt).
     set periapsisDiff to abs(periapsis - targetAlt).
     if apoapsisDiff > precision or periapsisDiff > precision {
-        circularize(targetAlt, precision, minBurnTime).
+        circularize(targetAlt, precision, minBurnDuration).
     }
     return 0.
 }

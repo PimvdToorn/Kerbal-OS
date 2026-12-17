@@ -213,13 +213,13 @@ function sstoLaunch {
         set targetClimb to max(1, getPitch(prograde:vector)).
 
         local speedDifference to circularSpeed(apoapsis) - speedAtAltitude(apoapsis).
-        local burnT is burnTime(1, speedDifference).
+        local burnD is burnDuration(1, speedDifference).
         local timeDifference is timeAtApoapsis() - timeAtAltitude(70000).
         print "Time difference: " + timeDifference at (0, 16).
-        print "Burn time: " + burnT at (0, 17).
+        print "Burn duration: " + burnD at (0, 17).
 
         local extraSeconds to 10.
-        local minTimeDifference to burnT/2 + extraSeconds.
+        local minTimeDifference to burnD/2 + extraSeconds.
 
         if timeDifference < minTimeDifference {
             // Speed at apoaps vs circular speed, als apoaps eta minder dan helft burnTime is, dan meer power, anders low power ion/nuclear
