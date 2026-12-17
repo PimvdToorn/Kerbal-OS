@@ -12,7 +12,7 @@ function format {
     set number to number / 1000.
 
     until number < 1 {
-        local num to round(mod(number, 1000)) + "".
+        local num to floor(mod(number, 1000)) + "".
         local last to number < 1000.
         if not last {
             set num to num:padLeft(3):replace(" ", "0").
