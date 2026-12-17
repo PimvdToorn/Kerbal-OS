@@ -110,11 +110,18 @@ function separate {
         terminal:input:getchar().
         return.
     }
+    if transfPeriaps < body:atm:height {
+        clearScreen.
+        print "This transfer orbit would pass through the atmosphere." at (0, 0).
+        terminal:input:getchar().
+        return.
+    }
 
 
 
     // If crossing transfer orbit, burn at the height of the apsis that is crossed
 
+    // If both apses are wrong, burn at the apsis that is reached first
     if abs(apoapsis - transfApoaps) > margin and abs(periapsis - transfPeriaps) > margin {
         if eta:periapsis < eta:apoapsis {
             local speed to speedAtAltitude(periapsis).
@@ -131,6 +138,7 @@ function separate {
         if executeManeuver(4, false) return.
     }
 
+    // Here one or none of the apses are wrong, burn if necessary
     if abs(apoapsis - transfApoaps) > margin {
         local speed to speedAtAltitude(periapsis).
         local insertDv to speedAtAltitude(periapsis, transferOrb:semiMajorAxis) - speed.
