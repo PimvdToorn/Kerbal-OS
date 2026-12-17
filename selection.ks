@@ -13,13 +13,11 @@ function selection {
 
     print "1: Launch".
     print "2: Execute maneuver".
-    print "3: Dock".
-    print "4: Rendezvous".
-    print "5: Circularize".
-    print "6: Separate".
-    print "7: SSTO launch".
-    print "8: SSTO reentry".
-    print "9: Test".
+    print " ".
+    print "3: <Orbital>".
+    print "4: <SSTO>".
+    print " ".
+    print "5: Test".
     print "[Q] Reboot" at (0, 36).
 
     local mode to terminal:input:getchar().
@@ -29,13 +27,49 @@ function selection {
     if mode = "q" { reboot. }
     else if mode = "1" { launch(). }
     else if mode = "2" { executeManeuver(). }
-    else if mode = "3" { dock(). }
-    else if mode = "4" { rendezvous(). }
-    else if mode = "5" { circularizeInput(). }
-    else if mode = "6" { separate(). }
-    else if mode = "7" { sstoLaunch(). }
-    else if mode = "8" { sstoReentry(). }
-    else if mode = "9" { test(). }
+    else if mode = "3" { selectOrbital(). }
+    else if mode = "4" { selectSsto(). }
+    else if mode = "5" { test(). }
     else { print "Invalid mode". }
     unlock all.
+}
+
+function selectOrbital {
+    clearScreen.
+    print "Select orbital maneuver:".
+    print "".
+    print "1: Dock".
+    print "2: Rendezvous".
+    print "3: Circularize".
+    print "4: Circularize Period".
+    print "5: Separate".
+
+    print "[Q] Return" at (0, 36).
+
+    local mode to terminal:input:getchar().
+
+    if mode = "q" { return. }
+    else if mode = "1" { dock(). }
+    else if mode = "2" { rendezvous(). }
+    else if mode = "3" { circularizeInput(). }
+    else if mode = "4" { circularizePeriod(). }
+    else if mode = "5" { separate(). }
+    else { print "Invalid mode". }
+}
+
+function selectSsto {
+    clearScreen.
+    print "Select SSTO maneuver:".
+    print "".
+    print "1: Launch".
+    print "2: Reentry".
+
+    print "[Q] Return" at (0, 36).
+
+    local mode to terminal:input:getchar().
+
+    if mode = "q" { return. }
+    else if mode = "1" { sstoLaunch(). }
+    else if mode = "2" { sstoReentry(). }
+    else { print "Invalid mode". }
 }
