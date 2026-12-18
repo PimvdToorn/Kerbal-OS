@@ -1,4 +1,6 @@
 @lazyGlobal off.
+runOncePath("0:libraries/utils/orbit").
+runOncePath("0:libraries/utils/orientationVectors").
 runOncePath("0:libraries/utils/ship").
 
 function burnDuration {
@@ -15,18 +17,16 @@ function burnDuration {
 function executeManeuver {
     parameter minBurnDuration to 0.
     parameter askExit to true.
-    parameter burnVector to 0.
+    parameter burnVector to v(0, 0, 0).
     parameter burnTime to 0.
-    parameter nodedV to choose 0 if burnVector = 0 else burnVector:mag.
     
     clearScreen.
 
     local maneuverNode is 0.
-    if burnVector = 0 or nodedV = 0 or burnTime = 0 {
+    if burnVector:mag = 0 or burnTime = 0 {
         if hasnode {
             set maneuverNode to nextNode.
             set burnVector to maneuverNode:burnvector.
-            set nodedV to burnVector:mag.
             set burnTime to maneuverNode:time.
         }
         else {
@@ -37,6 +37,15 @@ function executeManeuver {
             return 1.
         }
     }
+    else {
+        local velVec to orbitableVelocityAtTime(burnTime):orbit.
+        local progradeVec to vDot(burnVector, progradeVector(velVec)).
+        local normalVec to vDot(burnVector, normalVector(velVec)).
+        local radialVec to vDot(burnVector, radialVector(velVec)).
+        set maneuverNode to node(burnTime, radialVec, normalVec, progradeVec).
+        add maneuverNode.
+    }
+    local nodedV to burnVector:mag.
 
     SAS off.
     local throt is 1.

@@ -11,7 +11,7 @@ function normalVector {
 function radialVector {
     parameter velVec to velocity:orbit.
     parameter bdy to body.
-    return vcrs(normalVector(velVec, bdy), velVec):normalized.
+    return -vcrs(normalVector(velVec, bdy), velVec):normalized.
 }
 
 function progradeVector {
