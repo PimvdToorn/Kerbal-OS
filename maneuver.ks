@@ -15,23 +15,32 @@ function burnDuration {
 function executeManeuver {
     parameter minBurnDuration to 0.
     parameter askExit to true.
+    parameter burnVector to 0.
+    parameter burnTime to 0.
+    parameter nodedV to choose 0 if burnVector = 0 else burnVector:mag.
+    
     clearScreen.
-    SAS off.
 
-    local throt is 1.
-
-    if hasnode = false {
-        print "Error: No maneuver node found".
-        print " ".
-        print "Press any key to exit".
-        terminal:input:getchar().
-        return 1.
+    local maneuverNode is 0.
+    if burnVector = 0 or nodedV = 0 or burnTime = 0 {
+        if hasnode {
+            set maneuverNode to nextNode.
+            set burnVector to maneuverNode:burnvector.
+            set nodedV to burnVector:mag.
+            set burnTime to maneuverNode:time.
+        }
+        else {
+            print "Error: No maneuver node found".
+            print " ".
+            print "Press any key to exit".
+            terminal:input:getchar().
+            return 1.
+        }
     }
-    local maneuverNode is nextNode.
 
-    lock steering to maneuverNode:burnvector.
-
-    local nodedV to maneuverNode:burnvector:mag.
+    SAS off.
+    local throt is 1.
+    lock steering to burnVector.
 
     local isp is getIspWithError().
     if isp = 0 { return 1. }
@@ -68,7 +77,7 @@ function executeManeuver {
             print "[C] Change min burn duration (" + minBurnDuration + "s)" at (0, 10).
 
 
-            set startTime to maneuverNode:time - halfdVBurnDuration.
+            set startTime to burnTime - halfdVBurnDuration.
             set endTime to startTime + burnD.
 
             print "[Q] Cancel" at (0, 36).
