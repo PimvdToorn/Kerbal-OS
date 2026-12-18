@@ -104,7 +104,11 @@ function separate {
     local transfPeriaps to min(transferOrb:otherApsis, targetAlt).
     local margin to 100.
 
-    if transferOrb:otherApsis <= 0 {
+    // Add an extra margin, so after deployment the sat still crosses the target alt
+    set transfApoaps to transfApoaps + 200.
+    set transfPeriaps to transfPeriaps - 200.
+
+    if transfPeriaps <= 0 {
         clearScreen.
         print "This transfer orbit would pass below the surface." at (0, 0).
         terminal:input:getchar().
@@ -117,35 +121,27 @@ function separate {
         return.
     }
 
-    // If both apses are wrong, burn at the apsis that is reached first
-    if abs(apoapsis - transfApoaps) > margin and abs(periapsis - transfPeriaps) > margin {
-        if eta:periapsis < eta:apoapsis {
-            local speed to speedAtAltitude(periapsis).
-            local semiMajorAxis to ((body:radius + periapsis) + (body:radius + transfApoaps)) / 2.
-            local insertDv to speedAtAltitude(periapsis, semiMajorAxis) - speed.
-            add node(time:seconds + eta:periapsis, 0, 0, insertDv).
-        }
-        else {
+    local apoapsWrong to abs(apoapsis - transfApoaps) > margin.
+    local periapsWrong to abs(periapsis - transfPeriaps) > margin.
+    until not apoapsWrong and not periapsWrong {
+        
+        // Only periaps wrong or eta apoaps before periaps
+        if periapsWrong and (not apoapsWrong or eta:periapsis > eta:apoapsis) {
             local speed to speedAtAltitude(apoapsis).
             local semiMajorAxis to ((body:radius + apoapsis) + (body:radius + transfPeriaps)) / 2.
             local insertDv to speedAtAltitude(apoapsis, semiMajorAxis) - speed.
-            add node(time:seconds + eta:apoapsis, 0, 0, insertDv).
+            add node(timeAtApoapsis(), 0, 0, insertDv).
+        }
+        else {
+            local speed to speedAtAltitude(periapsis).
+            local semiMajorAxis to ((body:radius + periapsis) + (body:radius + transfApoaps)) / 2.
+            local insertDv to speedAtAltitude(periapsis, semiMajorAxis) - speed.
+            add node(timeAtPeriapsis(), 0, 0, insertDv).
         }
         if executeManeuver(4, false) return.
-    }
 
-    // Here one or none of the apses are wrong, burn if necessary
-    if abs(apoapsis - transfApoaps) > margin {
-        local speed to speedAtAltitude(periapsis).
-        local insertDv to speedAtAltitude(periapsis, transferOrb:semiMajorAxis) - speed.
-        add node(time:seconds + eta:periapsis, 0, 0, insertDv).
-        if executeManeuver(4, false) return.
-    }
-    else if abs(periapsis - transfPeriaps) > margin {
-        local speed to speedAtAltitude(apoapsis).
-        local insertDv to speedAtAltitude(apoapsis, transferOrb:semiMajorAxis) - speed.
-        add node(time:seconds + eta:apoapsis, 0, 0, insertDv).
-        if executeManeuver(4, false) return.
+        set apoapsWrong to abs(apoapsis - transfApoaps) > margin.
+        set periapsWrong to abs(periapsis - transfPeriaps) > margin.
     }
 
     clearScreen.
