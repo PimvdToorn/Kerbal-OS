@@ -117,9 +117,51 @@ function separate {
         return.
     }
 
-
-
     // If crossing transfer orbit, burn at the height of the apsis that is crossed
+    local circAtApoapsHeight to false.
+    local circAtPeriapsHeight to false.
+
+    // Apoaps is higher and periaps is between transf apoaps and periaps
+    if apoapsis - margin > transfApoaps and periapsis < transfApoaps and periapsis - margin > transfPeriaps {
+        set circAtApoapsHeight to true.
+    }
+    // Apoaps is higher and periaps is below transf periaps
+    else if apoapsis - margin > transfApoaps and periapsis - margin < transfPeriaps {
+        if timeAtAltitude(transfApoaps) < timeAtAltitude(transfPeriaps) {
+            set circAtApoapsHeight to true.
+        } else {
+            set circAtPeriapsHeight to true.
+        }
+    }
+    // Apoaps is between transf apoaps and periaps and periaps is below transf periaps
+    else if apoapsis + margin < transfApoaps and apoapsis > transfPeriaps and periapsis - margin < transfPeriaps {
+        set circAtPeriapsHeight to true.
+    }
+
+    if circAtApoapsHeight {
+        local transfSpeed to speedAtAltitude(transfApoaps, transferOrb:semiMajorAxis).
+        local velAtTime to speedAtAltitude(transfApoaps).
+        local angle to firstAngleAtAltitude(transfApoaps).
+
+        local progradeBurn to transfSpeed*cos(-angle) - velAtTime.
+        local radialBurn to transfSpeed*sin(-angle).
+        local burnTime to timeAtAltitude(transfApoaps).
+
+        add node(burnTime, radialBurn, 0, progradeBurn).
+        if executeManeuver(4, false) return.
+    }
+    else if circAtPeriapsHeight {
+        local transfSpeed to speedAtAltitude(transfPeriaps, transferOrb:semiMajorAxis).
+        local velAtTime to speedAtAltitude(transfPeriaps).
+        local angle to firstAngleAtAltitude(transfPeriaps).
+
+        local progradeBurn to transfSpeed*cos(-angle) - velAtTime.
+        local radialBurn to transfSpeed*sin(-angle).
+        local burnTime to timeAtAltitude(transfPeriaps).
+
+        add node(burnTime, radialBurn, 0, progradeBurn).
+        if executeManeuver(4, false) return.
+    }
 
     // If both apses are wrong, burn at the apsis that is reached first
     if abs(apoapsis - transfApoaps) > margin and abs(periapsis - transfPeriaps) > margin {
